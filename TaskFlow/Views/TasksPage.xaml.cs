@@ -12,15 +12,12 @@ namespace TaskFlow.Views
 
             BindingContext = viewModel;
             _viewModel = viewModel;
-
-            System.Diagnostics.Debug.WriteLine("TasksPage Constructor");
         }
 
         protected override async void OnAppearing()
-
         {
             base.OnAppearing();
-            System.Diagnostics.Debug.WriteLine("TasksPage OnAppearing - Cargando tareas...");
+            System.Diagnostics.Debug.WriteLine("?? TasksPage apareció");
             await _viewModel.InitializeAsync();
         }
     }

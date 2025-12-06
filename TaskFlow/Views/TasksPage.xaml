@@ -10,21 +10,21 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- Header -->
+        <!-- ==================== HEADER ==================== -->
         <Frame Grid.Row="0" 
                BackgroundColor="{StaticResource Surface}"
                CornerRadius="0"
                HasShadow="True"
                Padding="20,15">
-            <Grid ColumnDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button Grid.Column="0"
-                        Text="← Atrás"
+                        Text="←"
                         Command="{Binding GoBackCommand}"
                         BackgroundColor="Transparent"
                         TextColor="{StaticResource TextSecondary}"
-                        FontSize="14"
-                        Padding="0"
-                        Margin="0"/>
+                        FontSize="24"
+                        WidthRequest="40"
+                        Padding="0"/>
 
                 <Label Grid.Column="1"
                        Text="Mis Tareas"
@@ -33,57 +33,68 @@
                        TextColor="{StaticResource TextPrimary}"
                        HorizontalOptions="Center"
                        VerticalOptions="Center"/>
+
+                <Label Grid.Column="2"
+                       Text="{Binding TotalCount}"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}"
+                       VerticalOptions="Center"
+                       WidthRequest="40"
+                       HorizontalTextAlignment="End"/>
             </Grid>
         </Frame>
 
-        <!-- Estadísticas -->
+        <!-- ==================== ESTADÍSTICAS ==================== -->
         <Grid Grid.Row="1" 
               ColumnDefinitions="*,*"
-              ColumnSpacing="10"
-              Padding="20,15,20,0">
+              ColumnSpacing="15"
+              Padding="20,15">
 
+            <!-- Completadas -->
             <Frame Grid.Column="0"
                    BackgroundColor="{StaticResource Success}"
                    CornerRadius="15"
                    HasShadow="False"
-                   Padding="15">
+                   Padding="20,15">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="{Binding CompletedCount}"
-                           FontSize="28"
+                           FontSize="32"
                            FontAttributes="Bold"
                            TextColor="White"
                            HorizontalOptions="Center"/>
                     <Label Text="Completadas"
-                           FontSize="12"
+                           FontSize="13"
                            TextColor="White"
-                           Opacity="0.9"
+                           Opacity="0.95"
                            HorizontalOptions="Center"/>
                 </VerticalStackLayout>
             </Frame>
 
+            <!-- Pendientes -->
             <Frame Grid.Column="1"
                    BackgroundColor="{StaticResource Warning}"
                    CornerRadius="15"
                    HasShadow="False"
-                   Padding="15">
+                   Padding="20,15">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="{Binding PendingCount}"
-                           FontSize="28"
+                           FontSize="32"
                            FontAttributes="Bold"
                            TextColor="White"
                            HorizontalOptions="Center"/>
                     <Label Text="Pendientes"
-                           FontSize="12"
+                           FontSize="13"
                            TextColor="White"
-                           Opacity="0.9"
+                           Opacity="0.95"
                            HorizontalOptions="Center"/>
                 </VerticalStackLayout>
             </Frame>
         </Grid>
 
-        <!-- Contenido principal -->
+        <!-- ==================== CONTENIDO ==================== -->
         <ScrollView Grid.Row="2">
-            <VerticalStackLayout Padding="20,15,20,0" Spacing="15">
+            <VerticalStackLayout Padding="20,0,20,20" Spacing="15">
 
                 <!-- Barra de búsqueda -->
                 <Frame CornerRadius="12" 
@@ -95,19 +106,23 @@
                            Placeholder="🔍 Buscar tareas..."
                            TextColor="{StaticResource TextPrimary}"
                            PlaceholderColor="{StaticResource TextTertiary}"
-                           Margin="15,0"/>
+                           Margin="15,0"
+                           ClearButtonVisibility="WhileEditing"/>
                 </Frame>
 
                 <!-- Filtros -->
                 <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+
+                    <!-- Todas -->
                     <Button Text="Todas"
-                            Command="{Binding FilterTasksCommand}"
+                            Command="{Binding ChangeFilterCommand}"
                             CommandParameter="Todas"
                             FontSize="13"
-                            Padding="20,8"
-                            CornerRadius="20">
+                            Padding="25,10"
+                            CornerRadius="20"
+                            BorderWidth="0">
                         <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding FilterType}" Value="Todas">
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="Todas">
                                 <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                 <Setter Property="TextColor" Value="White" />
                             </DataTrigger>
@@ -120,14 +135,16 @@
                         </Button.Style>
                     </Button>
 
+                    <!-- Pendientes -->
                     <Button Text="Pendientes"
-                            Command="{Binding FilterTasksCommand}"
+                            Command="{Binding ChangeFilterCommand}"
                             CommandParameter="Pendientes"
                             FontSize="13"
-                            Padding="20,8"
-                            CornerRadius="20">
+                            Padding="25,10"
+                            CornerRadius="20"
+                            BorderWidth="0">
                         <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding FilterType}" Value="Pendientes">
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="Pendientes">
                                 <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                 <Setter Property="TextColor" Value="White" />
                             </DataTrigger>
@@ -140,14 +157,16 @@
                         </Button.Style>
                     </Button>
 
+                    <!-- Completadas -->
                     <Button Text="Completadas"
-                            Command="{Binding FilterTasksCommand}"
+                            Command="{Binding ChangeFilterCommand}"
                             CommandParameter="Completadas"
                             FontSize="13"
-                            Padding="20,8"
-                            CornerRadius="20">
+                            Padding="25,10"
+                            CornerRadius="20"
+                            BorderWidth="0">
                         <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding FilterType}" Value="Completadas">
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="Completadas">
                                 <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                 <Setter Property="TextColor" Value="White" />
                             </DataTrigger>
@@ -165,143 +184,142 @@
                 <ActivityIndicator IsRunning="{Binding IsLoading}"
                                  IsVisible="{Binding IsLoading}"
                                  Color="{StaticResource Primary}"
-                                 HeightRequest="50"/>
+                                 HeightRequest="40"
+                                 Margin="0,20"/>
 
-                <!-- Lista de tareas -->
-                <RefreshView IsRefreshing="{Binding IsLoading}"
-                            Command="{Binding LoadTasksCommand}"
-                            Margin="0,10,0,0">
-                    <CollectionView ItemsSource="{Binding FilteredTasks}"
-                                   SelectionMode="None">
-                        <CollectionView.EmptyView>
-                            <VerticalStackLayout Padding="40" Spacing="15" HorizontalOptions="Center">
+                <!-- Lista de Tareas -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DisplayedTasks}"
+                                    Spacing="12"
+                                    IsVisible="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}">
+
+                    <!-- Plantilla de cada tarea -->
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:TaskItem">
+                            <SwipeView>
+                                <!-- Acción de deslizar: Eliminar -->
+                                <SwipeView.RightItems>
+                                    <SwipeItems>
+                                        <SwipeItem Text="🗑️ Eliminar"
+                                                  BackgroundColor="{StaticResource Error}"
+                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=DeleteTaskCommand}"
+                                                  CommandParameter="{Binding .}"/>
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
+
+                                <!-- Contenido de la tarea -->
+                                <Frame BackgroundColor="{StaticResource Surface}"
+                                      CornerRadius="15"
+                                      HasShadow="True"
+                                      Padding="15"
+                                      Margin="0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+
+                                        <!-- Checkbox personalizado -->
+                                        <Frame Grid.Column="0"
+                                              WidthRequest="30"
+                                              HeightRequest="30"
+                                              CornerRadius="8"
+                                              Padding="0"
+                                              HasShadow="False"
+                                              BorderColor="{StaticResource Primary}">
+                                            <Frame.Triggers>
+                                                <DataTrigger TargetType="Frame" Binding="{Binding IsCompleted}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Frame" Binding="{Binding IsCompleted}" Value="False">
+                                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                                </DataTrigger>
+                                            </Frame.Triggers>
+
+                                            <Label Text="✓"
+                                                  FontSize="18"
+                                                  FontAttributes="Bold"
+                                                  TextColor="White"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center"
+                                                  IsVisible="{Binding IsCompleted}"/>
+
+                                            <Frame.GestureRecognizers>
+                                                <TapGestureRecognizer 
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=ToggleTaskCommand}"
+                                                    CommandParameter="{Binding .}"/>
+                                            </Frame.GestureRecognizers>
+                                        </Frame>
+
+                                        <!-- Información de la tarea -->
+                                        <VerticalStackLayout Grid.Column="1" 
+                                                           VerticalOptions="Center"
+                                                           Spacing="4">
+                                            <Label Text="{Binding Title}"
+                                                  FontSize="15"
+                                                  LineBreakMode="WordWrap"
+                                                  MaxLines="2">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource TextTertiary}" />
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="False">
+                                                        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                                                        <Setter Property="FontAttributes" Value="Bold" />
+                                                        <Setter Property="TextDecorations" Value="None" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+
+                                            <Label Text="{Binding CreatedAt, StringFormat='{0:dd/MM/yyyy • HH:mm}'}"
+                                                  FontSize="11"
+                                                  TextColor="{StaticResource TextTertiary}"/>
+                                        </VerticalStackLayout>
+
+                                        <!-- Botón Editar -->
+                                        <Button Grid.Column="2"
+                                               Text="✏️"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=EditTaskCommand}"
+                                               CommandParameter="{Binding .}"
+                                               BackgroundColor="Transparent"
+                                               FontSize="20"
+                                               WidthRequest="44"
+                                               HeightRequest="44"
+                                               CornerRadius="10"
+                                               Padding="0"/>
+                                    </Grid>
+                                </Frame>
+                            </SwipeView>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+
+                    <!-- Mensaje cuando no hay tareas -->
+                    <BindableLayout.EmptyViewTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout Padding="40" Spacing="15" Margin="0,40,0,0">
                                 <Label Text="📝" 
-                                       FontSize="64" 
-                                       HorizontalOptions="Center"
-                                       Margin="0,20,0,0"/>
+                                       FontSize="72" 
+                                       HorizontalOptions="Center"/>
                                 <Label Text="No hay tareas" 
-                                       FontSize="18" 
+                                       FontSize="20" 
                                        FontAttributes="Bold"
                                        TextColor="{StaticResource TextPrimary}"
                                        HorizontalOptions="Center"/>
-                                <Label Text="Toca el botón de abajo para agregar tu primera tarea" 
+                                <Label Text="Toca el botón + para agregar tu primera tarea" 
                                        FontSize="14" 
                                        TextColor="{StaticResource TextSecondary}"
                                        HorizontalOptions="Center"
-                                       HorizontalTextAlignment="Center"
-                                       MaximumWidthRequest="250"/>
+                                       HorizontalTextAlignment="Center"/>
                             </VerticalStackLayout>
-                        </CollectionView.EmptyView>
-
-                        <CollectionView.ItemsLayout>
-                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="12"/>
-                        </CollectionView.ItemsLayout>
-
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="models:TaskItem">
-                                <SwipeView>
-                                    <SwipeView.RightItems>
-                                        <SwipeItems>
-                                            <SwipeItem Text="Eliminar"
-                                                      BackgroundColor="{StaticResource Error}"
-                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=DeleteTaskCommand}"
-                                                      CommandParameter="{Binding .}"/>
-                                        </SwipeItems>
-                                    </SwipeView.RightItems>
-
-                                    <Frame BackgroundColor="{StaticResource Surface}"
-                                          CornerRadius="15"
-                                          HasShadow="True"
-                                          Padding="15"
-                                          Margin="0">
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-
-                                            <!-- Checkbox -->
-                                            <Frame Grid.Column="0"
-                                                  WidthRequest="28"
-                                                  HeightRequest="28"
-                                                  CornerRadius="8"
-                                                  Padding="0"
-                                                  HasShadow="False"
-                                                  BorderColor="{StaticResource Primary}">
-                                                <Frame.Triggers>
-                                                    <DataTrigger TargetType="Frame" Binding="{Binding IsCompleted}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger TargetType="Frame" Binding="{Binding IsCompleted}" Value="False">
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                    </DataTrigger>
-                                                </Frame.Triggers>
-
-                                                <Label Text="✓"
-                                                      FontSize="16"
-                                                      TextColor="White"
-                                                      HorizontalOptions="Center"
-                                                      VerticalOptions="Center"
-                                                      IsVisible="{Binding IsCompleted}"/>
-
-                                                <Frame.GestureRecognizers>
-                                                    <TapGestureRecognizer 
-                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=ToggleTaskCommand}"
-                                                        CommandParameter="{Binding .}"/>
-                                                </Frame.GestureRecognizers>
-                                            </Frame>
-
-                                            <!-- Título y fecha -->
-                                            <VerticalStackLayout Grid.Column="1" 
-                                                               VerticalOptions="Center"
-                                                               Spacing="4">
-                                                <Label Text="{Binding Title}"
-                                                      FontSize="15"
-                                                      LineBreakMode="WordWrap">
-                                                    <Label.Triggers>
-                                                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
-                                                            <Setter Property="TextColor" Value="{StaticResource TextTertiary}" />
-                                                            <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                        </DataTrigger>
-                                                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="False">
-                                                            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-                                                            <Setter Property="TextDecorations" Value="None" />
-                                                        </DataTrigger>
-                                                    </Label.Triggers>
-                                                </Label>
-
-                                                <Label Text="{Binding CreatedAt, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
-                                                      FontSize="11"
-                                                      TextColor="{StaticResource TextTertiary}"/>
-                                            </VerticalStackLayout>
-
-                                            <!-- Botón Editar -->
-                                            <Button Grid.Column="2"
-                                                   Text="✏️"
-                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TasksViewModel}}, Path=EditTaskCommand}"
-                                                   CommandParameter="{Binding .}"
-                                                   BackgroundColor="Transparent"
-                                                   FontSize="18"
-                                                   WidthRequest="40"
-                                                   HeightRequest="40"
-                                                   CornerRadius="10"
-                                                   Padding="0"/>
-                                        </Grid>
-                                    </Frame>
-                                </SwipeView>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </RefreshView>
-
-                <!-- Espaciado extra al final -->
-                <BoxView HeightRequest="20" Color="Transparent"/>
+                        </DataTemplate>
+                    </BindableLayout.EmptyViewTemplate>
+                </VerticalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Botón Agregar -->
+        <!-- ==================== BOTÓN AGREGAR ==================== -->
         <Frame Grid.Row="3"
                BackgroundColor="{StaticResource Surface}"
                CornerRadius="0"
                HasShadow="True"
-               Padding="20,15"
+               Padding="20,12"
                BorderColor="{StaticResource Border}">
             <Button Text="+ Nueva Tarea"
                     Command="{Binding AddTaskCommand}"
@@ -310,12 +328,12 @@
                     FontSize="16"
                     FontAttributes="Bold"
                     CornerRadius="15"
-                    HeightRequest="55">
+                    HeightRequest="56">
                 <Button.Shadow>
                     <Shadow Brush="{StaticResource Primary}"
-                            Opacity="0.3"
-                            Radius="15"
-                            Offset="0,5"/>
+                            Opacity="0.4"
+                            Radius="12"
+                            Offset="0,4"/>
                 </Button.Shadow>
             </Button>
         </Frame>

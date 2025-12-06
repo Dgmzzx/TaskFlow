@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
-using System.Threading.Tasks;
 using TaskFlow.Models;
 using TaskFlow.Services;
 
@@ -13,22 +12,19 @@ namespace TaskFlow.ViewModels
         private int _currentUserId;
 
         [ObservableProperty]
-        private ObservableCollection<TaskItem> tasks;
+        private ObservableCollection<TaskItem> allTasks;
 
         [ObservableProperty]
-        private ObservableCollection<TaskItem> filteredTasks;
+        private ObservableCollection<TaskItem> displayedTasks;
 
         [ObservableProperty]
-        private string searchText;
+        private string searchText = string.Empty;
 
         [ObservableProperty]
-        private string filterType = "Todas";
+        private string selectedFilter = "Todas";
 
         [ObservableProperty]
         private bool isLoading;
-
-        [ObservableProperty]
-        private bool hasNoTasks;
 
         [ObservableProperty]
         private int completedCount;
@@ -36,19 +32,23 @@ namespace TaskFlow.ViewModels
         [ObservableProperty]
         private int pendingCount;
 
+        [ObservableProperty]
+        private int totalCount;
+
         public TasksViewModel(DatabaseService databaseService)
         {
             _databaseService = databaseService;
-            Tasks = new ObservableCollection<TaskItem>();
-            FilteredTasks = new ObservableCollection<TaskItem>();
+
+            AllTasks = new ObservableCollection<TaskItem>();
+            DisplayedTasks = new ObservableCollection<TaskItem>();
         }
 
-      public async Task InitializeAsync()
-{
-    _currentUserId = Preferences.Default.Get("current_user_id", 0);
-    System.Diagnostics.Debug.WriteLine($"🔑 Usuario actual ID: {_currentUserId}");
-    await LoadTasksAsync();
-}
+        public async Task InitializeAsync()
+        {
+            _currentUserId = Preferences.Default.Get("current_user_id", 0);
+            System.Diagnostics.Debug.WriteLine($"🔑 Usuario ID: {_currentUserId}");
+            await LoadTasksAsync();
+        }
 
         [RelayCommand]
         private async Task LoadTasksAsync()
@@ -56,29 +56,26 @@ namespace TaskFlow.ViewModels
             try
             {
                 IsLoading = true;
+                System.Diagnostics.Debug.WriteLine("📥 Iniciando carga de tareas...");
 
-                var tasksList = await _databaseService.GetTasksByUserAsync(_currentUserId);
+                var tasks = await _databaseService.GetTasksByUserAsync(_currentUserId);
 
-                // DEBUG: Ver cuántas tareas se cargaron
-                System.Diagnostics.Debug.WriteLine($"Tareas cargadas: {tasksList.Count}");
+                System.Diagnostics.Debug.WriteLine($"📊 Tareas obtenidas de BD: {tasks.Count}");
 
-                Tasks.Clear();
-                foreach (var task in tasksList)
+                AllTasks.Clear();
+                foreach (var task in tasks)
                 {
-                    System.Diagnostics.Debug.WriteLine($"Agregando: {task.Title}");
-                    Tasks.Add(task);
+                    System.Diagnostics.Debug.WriteLine($"  ✅ {task.Title} - Completada: {task.IsCompleted}");
+                    AllTasks.Add(task);
                 }
 
-                ApplyFilter();
                 UpdateStatistics();
-
-                // DEBUG: Ver cuántas tareas filtradas hay
-                System.Diagnostics.Debug.WriteLine($"Tareas filtradas: {FilteredTasks.Count}");
+                ApplyFilters();
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
-                await Shell.Current.DisplayAlert("Error", $"Error al cargar tareas: {ex.Message}", "OK");
+                System.Diagnostics.Debug.WriteLine($"❌ Error: {ex.Message}");
+                await Shell.Current.DisplayAlert("Error", $"No se pudieron cargar las tareas: {ex.Message}", "OK");
             }
             finally
             {
@@ -89,24 +86,36 @@ namespace TaskFlow.ViewModels
         [RelayCommand]
         private async Task AddTaskAsync()
         {
-            var title = await Shell.Current.DisplayPromptAsync(
-                "Nueva Tarea",
-                "¿Qué necesitas hacer?",
-                placeholder: "Ej: Comprar despensa",
-                maxLength: 200);
-
-            if (!string.IsNullOrWhiteSpace(title))
+            try
             {
-                var newTask = new TaskItem
-                {
-                    Title = title.Trim(),
-                    IsCompleted = false,
-                    UserId = _currentUserId,
-                    CreatedAt = DateTime.Now
-                };
+                var title = await Shell.Current.DisplayPromptAsync(
+                    "Nueva Tarea",
+                    "¿Qué necesitas hacer?",
+                    accept: "Crear",
+                    cancel: "Cancelar",
+                    placeholder: "Ej: Comprar despensa",
+                    maxLength: 200);
 
-                await _databaseService.SaveTaskAsync(newTask);
-                await LoadTasksAsync();
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    var newTask = new TaskItem
+                    {
+                        Title = title.Trim(),
+                        IsCompleted = false,
+                        UserId = _currentUserId,
+                        CreatedAt = DateTime.Now
+                    };
+
+                    await _databaseService.SaveTaskAsync(newTask);
+                    System.Diagnostics.Debug.WriteLine($"✨ Tarea creada: {newTask.Title}");
+
+                    await LoadTasksAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Error al crear tarea: {ex.Message}");
+                await Shell.Current.DisplayAlert("Error", "No se pudo crear la tarea", "OK");
             }
         }
 
@@ -115,8 +124,20 @@ namespace TaskFlow.ViewModels
         {
             if (task == null) return;
 
-            await _databaseService.ToggleTaskCompletedAsync(task.Id);
-            await LoadTasksAsync();
+            try
+            {
+                task.IsCompleted = !task.IsCompleted;
+                task.CompletedAt = task.IsCompleted ? DateTime.Now : null;
+
+                await _databaseService.SaveTaskAsync(task);
+                System.Diagnostics.Debug.WriteLine($"🔄 Tarea actualizada: {task.Title} - Completada: {task.IsCompleted}");
+
+                await LoadTasksAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Error al actualizar tarea: {ex.Message}");
+            }
         }
 
         [RelayCommand]
@@ -124,17 +145,28 @@ namespace TaskFlow.ViewModels
         {
             if (task == null) return;
 
-            var newTitle = await Shell.Current.DisplayPromptAsync(
-                "Editar Tarea",
-                "Nuevo título:",
-                initialValue: task.Title,
-                maxLength: 200);
-
-            if (!string.IsNullOrWhiteSpace(newTitle) && newTitle != task.Title)
+            try
             {
-                task.Title = newTitle.Trim();
-                await _databaseService.SaveTaskAsync(task);
-                await LoadTasksAsync();
+                var newTitle = await Shell.Current.DisplayPromptAsync(
+                    "Editar Tarea",
+                    "Modifica el título:",
+                    accept: "Guardar",
+                    cancel: "Cancelar",
+                    initialValue: task.Title,
+                    maxLength: 200);
+
+                if (!string.IsNullOrWhiteSpace(newTitle) && newTitle != task.Title)
+                {
+                    task.Title = newTitle.Trim();
+                    await _databaseService.SaveTaskAsync(task);
+                    System.Diagnostics.Debug.WriteLine($"✏️ Tarea editada: {task.Title}");
+
+                    await LoadTasksAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Error al editar tarea: {ex.Message}");
             }
         }
 
@@ -143,62 +175,72 @@ namespace TaskFlow.ViewModels
         {
             if (task == null) return;
 
-            var confirm = await Shell.Current.DisplayAlert(
-                "Eliminar Tarea",
-                $"¿Estás seguro de eliminar '{task.Title}'?",
-                "Eliminar",
-                "Cancelar");
-
-            if (confirm)
+            try
             {
-                await _databaseService.DeleteTaskAsync(task);
-                await LoadTasksAsync();
+                var confirm = await Shell.Current.DisplayAlert(
+                    "Eliminar Tarea",
+                    $"¿Seguro que deseas eliminar '{task.Title}'?",
+                    "Eliminar",
+                    "Cancelar");
+
+                if (confirm)
+                {
+                    await _databaseService.DeleteTaskAsync(task);
+                    System.Diagnostics.Debug.WriteLine($"🗑️ Tarea eliminada: {task.Title}");
+
+                    await LoadTasksAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Error al eliminar tarea: {ex.Message}");
             }
         }
 
         [RelayCommand]
-        private void FilterTasks(string filter)
+        private void ChangeFilter(string filter)
         {
-            FilterType = filter;
-            ApplyFilter();
+            SelectedFilter = filter;
+            System.Diagnostics.Debug.WriteLine($"🔍 Filtro cambiado a: {filter}");
+            ApplyFilters();
         }
 
-private void ApplyFilter()
-{
-    FilteredTasks.Clear();
+        private void ApplyFilters()
+        {
+            DisplayedTasks.Clear();
 
-    IEnumerable<TaskItem> filtered = FilterType switch
-    {
-        "Pendientes" => Tasks.Where(t => !t.IsCompleted),
-        "Completadas" => Tasks.Where(t => t.IsCompleted),
-        _ => Tasks
-    };
+            var filteredList = SelectedFilter switch
+            {
+                "Pendientes" => AllTasks.Where(t => !t.IsCompleted),
+                "Completadas" => AllTasks.Where(t => t.IsCompleted),
+                _ => AllTasks.AsEnumerable()
+            };
 
-    // Aplicar búsqueda si hay texto
-    if (!string.IsNullOrWhiteSpace(SearchText))
-    {
-        filtered = filtered.Where(t => 
-            t.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
-    }
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                filteredList = filteredList.Where(t =>
+                    t.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+            }
 
-    // DEBUG
-    System.Diagnostics.Debug.WriteLine($"Filtro aplicado: {FilterType}, Resultados: {filtered.Count()}");
+            var orderedList = filteredList.OrderByDescending(t => t.CreatedAt);
 
-    foreach (var task in filtered)
-    {
-        FilteredTasks.Add(task);
-    }
+            System.Diagnostics.Debug.WriteLine($"🔎 Aplicando filtro '{SelectedFilter}':");
+            foreach (var task in orderedList)
+            {
+                System.Diagnostics.Debug.WriteLine($"  ➜ {task.Title}");
+                DisplayedTasks.Add(task);
+            }
 
-    HasNoTasks = !FilteredTasks.Any();
-    
-    // Forzar actualización de la UI
-    OnPropertyChanged(nameof(FilteredTasks));
-}
+            System.Diagnostics.Debug.WriteLine($"📝 Total mostradas: {DisplayedTasks.Count}");
+        }
 
         private void UpdateStatistics()
         {
-            CompletedCount = Tasks.Count(t => t.IsCompleted);
-            PendingCount = Tasks.Count(t => !t.IsCompleted);
+            TotalCount = AllTasks.Count;
+            CompletedCount = AllTasks.Count(t => t.IsCompleted);
+            PendingCount = AllTasks.Count(t => !t.IsCompleted);
+
+            System.Diagnostics.Debug.WriteLine($"📊 Estadísticas - Total: {TotalCount}, Completadas: {CompletedCount}, Pendientes: {PendingCount}");
         }
 
         [RelayCommand]
@@ -209,7 +251,8 @@ private void ApplyFilter()
 
         partial void OnSearchTextChanged(string value)
         {
-            ApplyFilter();
+            System.Diagnostics.Debug.WriteLine($"🔤 Búsqueda: {value}");
+            ApplyFilters();
         }
     }
 }
