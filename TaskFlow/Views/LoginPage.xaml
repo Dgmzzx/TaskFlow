@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:TaskFlow.ViewModels"
+             x:Class="TaskFlow.Views.LoginPage"
+             x:DataType="viewmodel:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="40" Spacing="20" VerticalOptions="Center">
+
+            <!-- Logo y Título -->
+            <VerticalStackLayout Spacing="15" Margin="0,0,0,40">
+                <Frame WidthRequest="80" HeightRequest="80"
+                       CornerRadius="20"
+                       BackgroundColor="{StaticResource Primary}"
+                       HasShadow="False"
+                       HorizontalOptions="Center"
+                       Padding="0">
+                    <Label Text="✓" 
+                           FontSize="40"
+                           TextColor="White"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                </Frame>
+
+                <Label Text="TaskFlow" 
+                       FontSize="32"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}"
+                       HorizontalTextAlignment="Center"/>
+
+                <Label Text="Organiza tu día, logra tus metas" 
+                       FontSize="14"
+                       TextColor="{StaticResource TextSecondary}"
+                       HorizontalTextAlignment="Center"/>
+            </VerticalStackLayout>
+
+            <!-- Formulario -->
+            <Frame CornerRadius="24" 
+                   BackgroundColor="{StaticResource Surface}"
+                   HasShadow="True"
+                   Padding="30,25">
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Email -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Email" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding Email}"
+                                   Placeholder="tu@email.com"
+                                   Keyboard="Email"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Contraseña -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Contraseña" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding Password}"
+                                   Placeholder="••••••••"
+                                   IsPassword="True"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Botón Login -->
+                    <Button Text="Iniciar Sesión"
+                            Command="{Binding LoginCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            CornerRadius="12"
+                            HeightRequest="55"
+                            Margin="0,10,0,0"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}">
+                        <Button.Shadow>
+                            <Shadow Brush="{StaticResource Primary}"
+                                    Opacity="0.3"
+                                    Radius="10"
+                                    Offset="0,4"/>
+                        </Button.Shadow>
+                    </Button>
+
+                    <!-- Indicador de carga -->
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center"/>
+
+                </VerticalStackLayout>
+            </Frame>
+            <!-- Link a Registro -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5" Margin="0,20,0,0">
+                <Label Text="¿No tienes cuenta?" 
+                       FontSize="14"
+                       TextColor="{StaticResource TextSecondary}"/>
+                <Label Text="Regístrate aquí"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToRegisterCommand}"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

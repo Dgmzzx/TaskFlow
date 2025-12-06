@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:TaskFlow.ViewModels"
+             xmlns:converters="clr-namespace:TaskFlow.Converters"
+             x:Class="TaskFlow.Views.HomePage"
+             
+             x:DataType="viewmodel:HomeViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <Frame Grid.Row="0" 
+               BackgroundColor="{StaticResource Surface}"
+               CornerRadius="0"
+               HasShadow="True"
+               Padding="20,15">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="¡Hola!" 
+                           FontSize="16"
+                           TextColor="{StaticResource TextSecondary}"/>
+                    <Label Text="{Binding UserName}" 
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"/>
+                </VerticalStackLayout>
+
+                <!-- Botón Cerrar Sesión -->
+                <Button Grid.Column="1"
+                        Text="Salir"
+                        Command="{Binding LogoutCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource Error}"
+                        FontSize="14"
+                        BorderWidth="1"
+                        BorderColor="{StaticResource Error}"
+                        CornerRadius="8"
+                        Padding="15,8"/>
+            </Grid>
+        </Frame>
+
+        <!-- Contenido -->
+        <ScrollView Grid.Row="1" Padding="20">
+            <VerticalStackLayout Spacing="20">
+
+                <!-- Frase Motivacional -->
+                <Frame BackgroundColor="{StaticResource Primary}"
+                       CornerRadius="20"
+                       HasShadow="True"
+                       Padding="25">
+                    <VerticalStackLayout Spacing="15">
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="💡" FontSize="24"/>
+                            <Label Text="Frase del día" 
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+
+                        <ActivityIndicator IsRunning="{Binding IsLoadingQuote}"
+                                         IsVisible="{Binding IsLoadingQuote}"
+                                         Color="White"/>
+
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsLoadingQuote, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{Binding QuoteText}"
+                                   FontSize="16"
+                                   LineHeight="1.4"
+                                   TextColor="White"/>
+                            <Label Text="{Binding QuoteAuthor, StringFormat='— {0}'}"
+                                   FontSize="14"
+                                   FontAttributes="Italic"
+                                   TextColor="White"
+                                   Opacity="0.9"
+                                   HorizontalOptions="End"/>
+                        </VerticalStackLayout>
+
+                        <Button Text="🔄 Nueva frase"
+                                Command="{Binding LoadQuoteCommand}"
+                                BackgroundColor="White"
+                                TextColor="{StaticResource Primary}"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                HeightRequest="40"
+                                Margin="0,5,0,0"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Linterna -->
+                <Frame BackgroundColor="{StaticResource Surface}"
+                       CornerRadius="20"
+                       HasShadow="True"
+                       Padding="20">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+
+                        <!-- Icono -->
+                        <Frame Grid.Column="0"
+                               WidthRequest="60"
+                               HeightRequest="60"
+                               CornerRadius="15"
+                               BackgroundColor="{StaticResource Secondary}"
+                               HasShadow="False"
+                               Padding="0">
+                            <Label Text="💡"
+                                   FontSize="30"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Frame>
+
+                        <!-- Info -->
+                        <VerticalStackLayout Grid.Column="1" 
+                                           VerticalOptions="Center"
+                                           Spacing="4">
+                            <Label Text="Linterna" 
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}"/>
+                            <Label TextColor="{StaticResource TextSecondary}"
+                                   FontSize="13">
+                                <Label.Text>
+                                    <Binding Path="IsFlashlightOn">
+                                        <Binding.Converter>
+                                            <converters:FlashlightStatusConverter />
+                                        </Binding.Converter>
+                                    </Binding>
+                                </Label.Text>
+                            </Label>
+                        </VerticalStackLayout>
+
+                        <!-- Switch/Botón -->
+                        <Button Grid.Column="2"
+                                Command="{Binding ToggleFlashlightCommand}"
+                                WidthRequest="70"
+                                HeightRequest="40"
+                                CornerRadius="20"
+                                BorderWidth="0"
+                                FontSize="20">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsFlashlightOn}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Gray200}" />
+                                    <Setter Property="Text" Value="⚪" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsFlashlightOn}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+                                    <Setter Property="Text" Value="💡" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Frame>
+
+                <!-- Botón Ir a Tareas -->
+                <Button Text="Ver mis tareas ✓"
+                        Command="{Binding GoToTasksCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        CornerRadius="15"
+                        HeightRequest="60"
+                        Margin="0,20,0,0">
+                    <Button.Shadow>
+                        <Shadow Brush="{StaticResource Primary}"
+                                Opacity="0.3"
+                                Radius="15"
+                                Offset="0,5"/>
+                    </Button.Shadow>
+                </Button>
+
+                <!-- Estadísticas (opcional) -->
+                <Frame BackgroundColor="{StaticResource Surface}"
+                       CornerRadius="20"
+                       HasShadow="True"
+                       Padding="20"
+                       Margin="0,10,0,20">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📊 Resumen" 
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Label Text="Administra tus tareas diarias y alcanza tus metas"
+                               FontSize="13"
+                               TextColor="{StaticResource TextSecondary}"
+                               LineHeight="1.4"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

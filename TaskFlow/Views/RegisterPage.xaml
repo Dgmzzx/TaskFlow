@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:TaskFlow.ViewModels"
+             x:Class="TaskFlow.Views.RegisterPage"
+             x:DataType="viewmodel:RegisterViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="40,20" Spacing="20">
+
+            <!-- Botón Atrás -->
+            <Button Text="← Atrás"
+                    Command="{Binding GoToLoginCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="14"
+                    HorizontalOptions="Start"
+                    Margin="0,10,0,0"/>
+
+            <!-- Título -->
+            <VerticalStackLayout Spacing="10" Margin="0,20,0,30">
+                <Label Text="Crear Cuenta" 
+                       FontSize="32"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}"/>
+
+                <Label Text="Completa el formulario para comenzar" 
+                       FontSize="14"
+                       TextColor="{StaticResource TextSecondary}"/>
+            </VerticalStackLayout>
+
+            <!-- Formulario -->
+            <Frame CornerRadius="24" 
+                   BackgroundColor="{StaticResource Surface}"
+                   HasShadow="True"
+                   Padding="30,25">
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Nombre -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Nombre completo" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding Name}"
+                                   Placeholder="Juan Pérez"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Email -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Email" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding Email}"
+                                   Placeholder="tu@email.com"
+                                   Keyboard="Email"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Contraseña -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Contraseña" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding Password}"
+                                   Placeholder="Mínimo 5 caracteres"
+                                   IsPassword="True"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Confirmar Contraseña -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Confirmar contraseña" 
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"/>
+                        <Frame CornerRadius="12" 
+                               BackgroundColor="{StaticResource Background}"
+                               HasShadow="False"
+                               Padding="0"
+                               BorderColor="{StaticResource Border}">
+                            <Entry Text="{Binding ConfirmPassword}"
+                                   Placeholder="Repite tu contraseña"
+                                   IsPassword="True"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextTertiary}"
+                                   Margin="15,0"/>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Botón Registrar -->
+                    <Button Text="Crear Cuenta"
+                            Command="{Binding RegisterCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            CornerRadius="12"
+                            HeightRequest="55"
+                            Margin="0,10,0,0"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}">
+                        <Button.Shadow>
+                            <Shadow Brush="{StaticResource Primary}"
+                                    Opacity="0.3"
+                                    Radius="10"
+                                    Offset="0,4"/>
+                        </Button.Shadow>
+                    </Button>
+
+                    <!-- Indicador de carga -->
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}"
+                                       HorizontalOptions="Center"/>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Link a Login -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5" Margin="0,10,0,20">
+                <Label Text="¿Ya tienes cuenta?" 
+                       FontSize="14"
+                       TextColor="{StaticResource TextSecondary}"/>
+                <Label Text="Inicia sesión"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToLoginCommand}"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
